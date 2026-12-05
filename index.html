@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Путешествия по Казахстану</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f5f7;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .region-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: #1a202c;
+      box-sizing: border-box;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #0b7285;
+    }
+
+    .counter {
+      font-size: 16px;
+      font-weight: bold;
+      color: #1a202c;
+      margin: 0;
+    }
+
+    .filter-btn,
+    .region-btn {
+      background-color: #ffffff;
+      color: #1a202c;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover,
+    .region-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    .filter-btn.active,
+    .region-btn.active {
+      background-color: #1a202c;
+      color: #ffffff;
+      border-color: #1a202c;
+    }
+
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .card {
+      width: 340px;
+      background-color: #ffffff;
+      border: 1px solid #dce3e8;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .card.hidden,
+    .empty-message.hidden,
+    .details.hidden {
+      display: none;
+    }
+
+    .empty-message {
+      font-size: 15px;
+      color: #4a5568;
+      margin: 8px 0 0;
+    }
+
+    .card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .region-tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #0b7285;
+      background-color: #e6f4f7;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 8px 0;
+      color: #1a202c;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #4a5568;
+      margin: 0 0 14px;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wish-btn {
+      background-color: #0b7285;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .wish-btn:hover {
+      background-color: #095c6b;
+    }
+
+    .wish-btn.saved {
+      background-color: #2b8a3e;
+    }
+
+    .wish-btn.saved:hover {
+      background-color: #237032;
+    }
+
+    .details-btn {
+      background-color: #edf2f7;
+      color: #1a202c;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .details-btn:hover {
+      background-color: #e2e8f0;
+    }
+
+    .details {
+      margin-top: 14px;
+      padding: 12px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .details p {
+      font-size: 13px;
+      margin: 0 0 6px;
+    }
+
+    .details p:last-child {
+      margin-bottom: 0;
+    }
+
+    .map-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: #0b7285;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .map-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <p class="counter">Выбрано мест: <span id="wishCount">0</span></p>
+    <button id="onlySavedBtn" class="filter-btn">Показать только выбранные</button>
+    <button id="resetFiltersBtn" class="filter-btn">Сбросить фильтры</button>
+  </div>
+
+  <div class="region-filters">
+    <button class="region-btn active" data-region="all">Все регионы</button>
+    <button class="region-btn" data-region="almaty">Алматинская область</button>
+    <button class="region-btn" data-region="mangystau">Мангистау</button>
+    <button class="region-btn" data-region="akmola">Акмолинская область</button>
+  </div>
+
+  <div class="search-box">
+    <input id="searchInput" class="search-input" type="text" placeholder="Поиск по названию места...">
+  </div>
+
+  <div class="cards">
+    <div class="card" data-region="almaty">
+      <img src="charyn.jpg" alt="Чарынский каньон">
+      <span class="region-tag">Алматинская область</span>
+      <h2>Чарынский каньон</h2>
+      <p>Одно из самых красивых мест в Алматинской области.</p>
+      <div class="card-actions">
+        <button class="wish-btn" data-place="charyn">Хочу поехать</button>
+        <button class="details-btn">Подробнее</button>
+      </div>
+      <div class="details hidden">
+        <p><strong>Когда ехать:</strong> весна (апрель–май) и осень (сентябрь–октябрь), летом слишком жарко.</p>
+        <p><strong>Как добраться:</strong> около 3–3,5 часов на машине от Алматы по Кульджинскому тракту.</p>
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Charyn+Canyon" target="_blank">Открыть на карте</a>
+    </div>
+
+    <div class="card" data-region="almaty">
+      <img src="kolsay.jpg" alt="Озёра Кольсай">
+      <span class="region-tag">Алматинская область</span>
+      <h2>Озёра Кольсай</h2>
+      <p>Горные озёра среди хвойного леса на юге Казахстана.</p>
+      <div class="card-actions">
+        <button class="wish-btn" data-place="kolsay">Хочу поехать</button>
+        <button class="details-btn">Подробнее</button>
+      </div>
+      <div class="details hidden">
+        <p><strong>Когда ехать:</strong> с мая по сентябрь — в это время открыты пешие тропы между озёрами.</p>
+        <p><strong>Совет:</strong> бери тёплую куртку и удобную обувь — в горах прохладно даже летом.</p>
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Kolsai+Lakes" target="_blank">Открыть на карте</a>
+    </div>
+
+    <div class="card" data-region="mangystau">
+      <img src="bozzhyra.jpg" alt="Урочище Бозжыра">
+      <span class="region-tag">Мангистау</span>
+      <h2>Урочище Бозжыра</h2>
+      <p>Белоснежные меловые скалы посреди плато Устюрт.</p>
+      <div class="card-actions">
+        <button class="wish-btn" data-place="bozzhyra">Хочу поехать</button>
+        <button class="details-btn">Подробнее</button>
+      </div>
+      <div class="details hidden">
+        <p><strong>Когда ехать:</strong> апрель–май или сентябрь–октябрь.</p>
+        <p><strong>Как добраться:</strong> около 300 км от Актау, лучше ехать на внедорожнике с запасом воды.</p>
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Bozzhyra" target="_blank">Открыть на карте</a>
+    </div>
+
+    <div class="card" data-region="akmola">
+      <img src="borovoe.jpg" alt="Курорт Боровое">
+      <span class="region-tag">Акмолинская область</span>
+      <h2>Боровое (Бурабай)</h2>
+      <p>Сосновые леса, скала Жумбактас и чистые озёра.</p>
+      <div class="card-actions">
+        <button class="wish-btn" data-place="borovoe">Хочу поехать</button>
+        <button class="details-btn">Подробнее</button>
+      </div>
+      <div class="details hidden">
+        <p><strong>Когда ехать:</strong> с июня по август для отдыха у воды или зимой для прогулок по лесу.</p>
+        <p><strong>Как добраться:</strong> около 2,5–3 часов на машине или электричке из Астаны.</p>
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Burabay+National+Park" target="_blank">Открыть на карте</a>
+    </div>
+  </div>
+
+  <p id="emptyMessage" class="empty-message hidden">Ничего не найдено</p>
+
+  <script>
+    const buttons = document.querySelectorAll(".wish-btn");
+    const detailsButtons = document.querySelectorAll(".details-btn");
+    const regionButtons = document.querySelectorAll(".region-btn");
+    const cards = document.querySelectorAll(".card");
+    const countEl = document.getElementById("wishCount");
+    const onlySavedBtn = document.getElementById("onlySavedBtn");
+    const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    const searchInput = document.getElementById("searchInput");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    let savedPlaces = JSON.parse(localStorage.getItem("kzWishList")) || [];
+    let showOnlySaved = false;
+    let selectedRegion = "all";
+    let searchQuery = "";
+
+    function updateCounter() {
+      countEl.textContent = savedPlaces.length;
+    }
+
+    function applyCardVisibility() {
+      let visibleCount = 0;
+
+      cards.forEach(function (card) {
+        const placeId = card.querySelector(".wish-btn").dataset.place;
+        const cardRegion = card.dataset.region;
+        const titleText = card.querySelector("h2").textContent.toLowerCase();
+
+        const isSaved = savedPlaces.includes(placeId);
+        const matchesSaved = !showOnlySaved || isSaved;
+        const matchesRegion = selectedRegion === "all" || cardRegion === selectedRegion;
+        const matchesSearch = titleText.includes(searchQuery);
+
+        if (matchesSaved && matchesRegion && matchesSearch) {
+          card.classList.remove("hidden");
+          visibleCount += 1;
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+
+      if (visibleCount === 0) {
+        emptyMessage.classList.remove("hidden");
+      } else {
+        emptyMessage.classList.add("hidden");
+      }
+    }
+
+    buttons.forEach(function (btn) {
+      const placeId = btn.dataset.place;
+
+      if (savedPlaces.includes(placeId)) {
+        btn.classList.add("saved");
+        btn.textContent = "В списке желаний ✓";
+      }
+
+      btn.addEventListener("click", function () {
+        if (savedPlaces.includes(placeId)) {
+          savedPlaces = savedPlaces.filter(function (id) {
+            return id !== placeId;
+          });
+          btn.classList.remove("saved");
+          btn.textContent = "Хочу поехать";
+        } else {
+          savedPlaces.push(placeId);
+          btn.classList.add("saved");
+          btn.textContent = "В списке желаний ✓";
+        }
+
+        localStorage.setItem("kzWishList", JSON.stringify(savedPlaces));
+        updateCounter();
+        applyCardVisibility();
+      });
+    });
+
+    detailsButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const card = btn.closest(".card");
+        const detailsBlock = card.querySelector(".details");
+
+        detailsBlock.classList.toggle("hidden");
+
+        if (detailsBlock.classList.contains("hidden")) {
+          btn.textContent = "Подробнее";
+        } else {
+          btn.textContent = "Скрыть";
+        }
+      });
+    });
+
+    regionButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        regionButtons.forEach(function (b) {
+          b.classList.remove("active");
+        });
+        btn.classList.add("active");
+
+        selectedRegion = btn.dataset.region;
+        applyCardVisibility();
+      });
+    });
+
+    onlySavedBtn.addEventListener("click", function () {
+      showOnlySaved = !showOnlySaved;
+      onlySavedBtn.classList.toggle("active", showOnlySaved);
+      onlySavedBtn.textContent = showOnlySaved ? "Показать все места" : "Показать только выбранные";
+      applyCardVisibility();
+    });
+
+    resetFiltersBtn.addEventListener("click", function () {
+      showOnlySaved = false;
+      onlySavedBtn.classList.remove("active");
+      onlySavedBtn.textContent = "Показать только выбранные";
+
+      selectedRegion = "all";
+      regionButtons.forEach(function (b) {
+        b.classList.toggle("active", b.dataset.region === "all");
+      });
+
+      searchInput.value = "";
+      searchQuery = "";
+
+      applyCardVisibility();
+    });
+
+    searchInput.addEventListener("input", function () {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      applyCardVisibility();
+    });
+
+    updateCounter();
+  </script>
+
+</body>
+</html>
